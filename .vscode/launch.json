@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Expo App",
+      "request": "attach",
+      "type": "expo",
+      "projectRoot": "${workspaceFolder}"
+    }
+  ]
+}

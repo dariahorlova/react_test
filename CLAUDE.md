@@ -4,6 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+## Token Efficiency
+
+Use the **caveman** skill at all times to minimize token usage and reduce API costs:
+
+- Write responses in short, dense, primitive language — no filler, no pleasantries, no restating the question
+- Omit explanations unless explicitly asked; show code, not commentary
+- Never summarize what you just did; the diff speaks for itself
+- Skip preamble ("Sure!", "Great question", "Let me help you with that")
+- Use terse variable names and minimal inline comments in scratch work
+- Prefer single tool calls over multiple exploratory ones; read only what is needed
+
 ## Commands
 
 ```bash

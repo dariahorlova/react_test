@@ -59,6 +59,13 @@
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
       [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.418174226259-pjr2ebd9fajn5kac7db1l7p16nb32t8b"
+        }
+      ],
+      "expo-apple-authentication",
+      [
         "expo-build-properties",
         {
           "ios": {

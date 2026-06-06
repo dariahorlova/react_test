@@ -1,4 +1,11 @@
 import auth from "@react-native-firebase/auth";
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  isSuccessResponse,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import * as AppleAuthentication from "expo-apple-authentication";
 import { Link } from "expo-router";
 import { FirebaseError } from "firebase/app";
 import { styled } from "nativewind";
@@ -14,6 +21,9 @@ import {
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
+import SocialButton from "@/components/SocialButton";
+import { icons } from "@/constants/icons";
+
 const SafeAreaView = styled(RNSafeAreaView);
 
 type FetchStatus = "none" | "fetching";
@@ -22,10 +32,9 @@ const SignIn = () => {
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
   const [fetchStatus, setFetchStatus] = useState<FetchStatus>("none");
-  // Validation states
   const [emailTouched, setEmailTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
-  // Client-side validation
+
   const emailValid =
     emailAddress.length === 0 ||
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
@@ -40,6 +49,48 @@ const SignIn = () => {
     } catch (e: any) {
       const err = e as FirebaseError;
       alert(err.message);
+    } finally {
+      setFetchStatus("none");
+    }
+  }
+
+  async function onGoogleSignIn() {
+    setFetchStatus("fetching");
+    try {
+      await GoogleSignin.hasPlayServices();
+      const response = await GoogleSignin.signIn();
+      if (isSuccessResponse(response)) {
+        const credential = auth.GoogleAuthProvider.credential(
+          response.data.idToken,
+        );
+        await auth().signInWithCredential(credential);
+      }
+    } catch (e: any) {
+      if (isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED) {
+        return;
+      }
+      alert(e.message ?? "Google sign-in failed");
+    } finally {
+      setFetchStatus("none");
+    }
+  }
+
+  async function onAppleSignIn() {
+    setFetchStatus("fetching");
+    try {
+      const appleCredential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+      });
+      const credential = auth.AppleAuthProvider.credential(
+        appleCredential.identityToken!,
+      );
+      await auth().signInWithCredential(credential);
+    } catch (e: any) {
+      if (e.code === "ERR_REQUEST_CANCELED") return;
+      alert(e.message ?? "Apple sign-in failed");
     } finally {
       setFetchStatus("none");
     }
@@ -95,11 +146,6 @@ const SignIn = () => {
                       Please enter a valid email address
                     </Text>
                   )}
-                  {/* {errors.fields.identifier && (
-                    <Text className="auth-error">
-                      {errors.fields.identifier.message}
-                    </Text>
-                  )} */}
                 </View>
 
                 <View className="auth-field">
@@ -117,11 +163,6 @@ const SignIn = () => {
                   {passwordTouched && !passwordValid && (
                     <Text className="auth-error">Password is required</Text>
                   )}
-                  {/* {errors.fields.password && (
-                    <Text className="auth-error">
-                      {errors.fields.password.message}
-                    </Text>
-                  )} */}
                 </View>
 
                 <Pressable
@@ -133,6 +174,27 @@ const SignIn = () => {
                     {fetchStatus === "fetching" ? "Signing In..." : "Sign In"}
                   </Text>
                 </Pressable>
+
+                {/* Divider */}
+                <View className="auth-divider-row">
+                  <View className="auth-divider-line" />
+                  <Text className="auth-divider-text">or use</Text>
+                  <View className="auth-divider-line" />
+                </View>
+
+                {/* Social Buttons */}
+                <SocialButton
+                  icon={icons.google}
+                  label="Continue with Google"
+                  onPress={onGoogleSignIn}
+                  disabled={fetchStatus === "fetching"}
+                />
+                <SocialButton
+                  icon={icons.apple}
+                  label="Continue with Apple"
+                  onPress={onAppleSignIn}
+                  disabled={fetchStatus === "fetching"}
+                />
               </View>
             </View>
 

@@ -1,9 +1,18 @@
 import auth, { FirebaseAuthTypes } from "@react-native-firebase/auth";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack, useRouter, useSegments } from "expo-router";
 import { useEffect, useState } from "react";
 
+import googleServices from "../google-services.json";
+
 SplashScreen.preventAutoHideAsync();
+
+const webClientId = (googleServices.client[0].oauth_client as any[]).find(
+  (c) => c.client_type === 3,
+)?.client_id;
+
+GoogleSignin.configure({ webClientId });
 
 export default function RootLayout() {
   const [checkingAuth, setCheckingAuth] = useState(true);

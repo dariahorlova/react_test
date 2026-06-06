@@ -417,4 +417,40 @@
   .category-chip-text-active {
     @apply text-accent;
   }
+
+  .settings-title {
+    @apply text-3xl font-sans-bold text-primary;
+  }
+
+  .settings-user-row {
+    @apply flex-row items-center gap-4;
+  }
+
+  .settings-avatar {
+    @apply size-14 items-center justify-center rounded-full bg-accent;
+  }
+
+  .settings-avatar-text {
+    @apply text-xl font-sans-extrabold text-background;
+  }
+
+  .settings-user-email {
+    @apply text-base font-sans-semibold text-primary;
+  }
+
+  .settings-provider-badge {
+    @apply mt-1 self-start rounded-full bg-muted px-3 py-0.5;
+  }
+
+  .settings-provider-text {
+    @apply text-xs font-sans-semibold text-muted-foreground;
+  }
+
+  .settings-delete-btn {
+    @apply items-center rounded-2xl bg-destructive py-4;
+  }
+
+  .settings-delete-text {
+    @apply text-base font-sans-bold text-background;
+  }
 }

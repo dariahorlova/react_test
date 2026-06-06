@@ -29,14 +29,17 @@ const SignUp = () => {
   const emailValid =
     emailAddress.length === 0 ||
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress);
-  const passwordValid = password.length > 0;
+  const passwordValid = password.length > 7;
   const formValid =
     emailAddress.length > 0 && password.length > 0 && emailValid;
 
   async function onSignUp() {
     setFetchStatus("fetching");
     try {
-      const { user } = await auth().createUserWithEmailAndPassword(emailAddress, password);
+      const { user } = await auth().createUserWithEmailAndPassword(
+        emailAddress,
+        password,
+      );
       await user.sendEmailVerification();
     } catch (e: any) {
       const err = e as FirebaseError;

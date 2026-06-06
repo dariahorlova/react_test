@@ -10,7 +10,7 @@ type Props = {
 
 const SocialButton = ({ icon, label, onPress, disabled }: Props) => (
   <Pressable
-    className={`auth-secondary-button flex-row gap-3 ${disabled && "opacity-50"}`}
+    className={`auth-secondary-button flex-row justify-center gap-3 ${disabled && "opacity-50"}`}
     onPress={onPress}
     disabled={disabled}
   >

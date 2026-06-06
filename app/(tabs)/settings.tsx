@@ -1,4 +1,11 @@
 import auth from "@react-native-firebase/auth";
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  isSuccessResponse,
+  statusCodes,
+} from "@react-native-google-signin/google-signin";
+import * as AppleAuthentication from "expo-apple-authentication";
 import { styled } from "nativewind";
 import React, { useState } from "react";
 import {
@@ -24,11 +31,18 @@ const Settings = () => {
   const isEmailProvider = user?.providerData.some(
     (p) => p.providerId === "password",
   );
+  const isGoogleProvider = user?.providerData.some(
+    (p) => p.providerId === "google.com",
+  );
+  const isAppleProvider = user?.providerData.some(
+    (p) => p.providerId === "apple.com",
+  );
+
   const providerLabel = isEmailProvider
     ? "Email"
-    : user?.providerData[0]?.providerId === "google.com"
+    : isGoogleProvider
       ? "Google"
-      : user?.providerData[0]?.providerId === "apple.com"
+      : isAppleProvider
         ? "Apple"
         : "Unknown";
 
@@ -37,7 +51,18 @@ const Settings = () => {
   function onLogout() {
     Alert.alert("Sign out", "Are you sure you want to sign out?", [
       { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => auth().signOut() },
+      {
+        text: "Sign out",
+        style: "destructive",
+        onPress: async () => {
+          if (isGoogleProvider) {
+            try {
+              await GoogleSignin.signOut();
+            } catch {}
+          }
+          await auth().signOut();
+        },
+      },
     ]);
   }
 
@@ -46,28 +71,60 @@ const Settings = () => {
       setPassword("");
       setPasswordError("");
       setDeleteModalVisible(true);
-    } else {
-      Alert.alert(
-        "Delete Account",
-        "This will permanently delete your account and all data. Are you sure?",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: async () => {
-              try {
-                await user?.delete();
-              } catch {
-                Alert.alert(
-                  "Re-authentication required",
-                  "Please sign out and sign in again before deleting your account.",
-                );
-              }
-            },
-          },
-        ],
-      );
+      return;
+    }
+
+    Alert.alert(
+      "Delete Account",
+      "This will permanently delete your account and all data. You will be asked to re-authenticate. Are you sure?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: reauthAndDelete,
+        },
+      ],
+    );
+  }
+
+  async function reauthAndDelete() {
+    setDeleting(true);
+    try {
+      if (isGoogleProvider) {
+        await GoogleSignin.hasPlayServices();
+        const response = await GoogleSignin.signIn();
+        if (!isSuccessResponse(response)) return;
+        const credential = auth.GoogleAuthProvider.credential(
+          response.data.idToken,
+        );
+        await user!.reauthenticateWithCredential(credential);
+        try {
+          await GoogleSignin.revokeAccess();
+        } catch {}
+      } else if (isAppleProvider) {
+        const appleCredential = await AppleAuthentication.signInAsync({
+          requestedScopes: [
+            AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+            AppleAuthentication.AppleAuthenticationScope.EMAIL,
+          ],
+        });
+        const credential = auth.AppleAuthProvider.credential(
+          appleCredential.identityToken!,
+        );
+        await user!.reauthenticateWithCredential(credential);
+      }
+      await user!.delete();
+    } catch (e: any) {
+      if (
+        e.code === "ERR_REQUEST_CANCELED" ||
+        (isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED)
+      ) {
+        return;
+      }
+      Alert.alert("Error", e.message ?? "Something went wrong. Try again.");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -128,7 +185,11 @@ const Settings = () => {
             <Text className="auth-secondary-button-text">Sign out</Text>
           </Pressable>
 
-          <Pressable className="settings-delete-btn" onPress={onDeleteAccount}>
+          <Pressable
+            className={`settings-delete-btn ${deleting && "opacity-50"}`}
+            onPress={onDeleteAccount}
+            disabled={deleting}
+          >
             <Text className="settings-delete-text">Delete Account</Text>
           </Pressable>
         </View>

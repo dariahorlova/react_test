@@ -10,10 +10,10 @@ import {
   HOME_USER,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
+import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import { formatCurrency } from "@/lib/utils";
 import dayjs from "dayjs";
-import { Link } from "expo-router";
 import { styled } from "nativewind";
 import { useState } from "react";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
@@ -33,8 +33,7 @@ export default function App() {
             <Text className="home-user-name">{HOME_USER.name}</Text>
           </View>
 
-          {/* <Image source={icons.add} className="home-add-icon" /> */}
-          <Link href="/(auth)/sign-in">Tap</Link>
+          {<Image source={icons.add} className="home-add-icon" />}
         </View>
 
         <View className="home-balance-card">

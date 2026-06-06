@@ -1,0 +1,7 @@
+{
+  "react-native": {
+    "android_task_mode": "standard",
+    "ios_auth_domain": "rn-test-f4461.firebaseapp.com",
+    "android_auth_domain": "rn-test-f4461.firebaseapp.com"
+  }
+}

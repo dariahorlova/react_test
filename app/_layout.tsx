@@ -13,22 +13,36 @@ export default function RootLayout() {
 
   useEffect(() => {
     const subscriber = auth().onAuthStateChanged((user) => {
-      console.log("onAuthStateChanged", user);
       setUser(user);
-      if (checkingAuth) {
-        setCheckingAuth(false);
-      }
+      if (checkingAuth) setCheckingAuth(false);
     });
-
     return subscriber;
   }, [checkingAuth]);
+
+  useEffect(() => {
+    if (!user || user.emailVerified) return;
+    const interval = setInterval(async () => {
+      await auth().currentUser?.reload();
+      const current = auth().currentUser;
+      if (current?.emailVerified) setUser(current);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [user]);
 
   useEffect(() => {
     if (checkingAuth) return;
 
     const isAuthRoute = segments[0] === "(auth)";
-    if (isAuthRoute && user && user?.emailVerified === true) {
+    const isVerifyEmailRoute = segments[1] === "verify-email";
+
+    if (isAuthRoute && user?.emailVerified) {
       router.replace("/");
+      return;
+    }
+
+    if (user && !user.emailVerified && !isVerifyEmailRoute) {
+      router.replace("/(auth)/verify-email");
+      return;
     }
 
     if (!isAuthRoute && !user) {

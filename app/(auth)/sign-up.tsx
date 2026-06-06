@@ -36,7 +36,8 @@ const SignUp = () => {
   async function onSignUp() {
     setFetchStatus("fetching");
     try {
-      await auth().createUserWithEmailAndPassword(emailAddress, password);
+      const { user } = await auth().createUserWithEmailAndPassword(emailAddress, password);
+      await user.sendEmailVerification();
     } catch (e: any) {
       const err = e as FirebaseError;
       alert(err.message);

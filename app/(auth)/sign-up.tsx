@@ -1,4 +1,6 @@
+import auth from "@react-native-firebase/auth";
 import { Link } from "expo-router";
+import { FirebaseError } from "firebase/app";
 import { styled } from "nativewind";
 import React, { useState } from "react";
 import {
@@ -11,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+
 const SafeAreaView = styled(RNSafeAreaView);
 
 type FetchStatus = "none" | "fetching";
@@ -30,8 +33,16 @@ const SignUp = () => {
   const formValid =
     emailAddress.length > 0 && password.length > 0 && emailValid;
 
-  function onSignUp() {
+  async function onSignUp() {
     setFetchStatus("fetching");
+    try {
+      await auth().createUserWithEmailAndPassword(emailAddress, password);
+    } catch (e: any) {
+      const err = e as FirebaseError;
+      alert(err.message);
+    } finally {
+      setFetchStatus("none");
+    }
   }
 
   return (

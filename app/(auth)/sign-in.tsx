@@ -1,4 +1,6 @@
+import auth from "@react-native-firebase/auth";
 import { Link } from "expo-router";
+import { FirebaseError } from "firebase/app";
 import { styled } from "nativewind";
 import React, { useState } from "react";
 import {
@@ -31,8 +33,16 @@ const SignIn = () => {
   const formValid =
     emailAddress.length > 0 && password.length > 0 && emailValid;
 
-  function onSignIn() {
+  async function onSignIn() {
     setFetchStatus("fetching");
+    try {
+      await auth().signInWithEmailAndPassword(emailAddress, password);
+    } catch (e: any) {
+      const err = e as FirebaseError;
+      alert(err.message);
+    } finally {
+      setFetchStatus("none");
+    }
   }
 
   return (

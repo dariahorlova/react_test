@@ -434,6 +434,18 @@
     @apply text-xl font-sans-extrabold text-background;
   }
 
+  .user-avatar {
+    @apply size-14 items-center justify-center rounded-full bg-accent overflow-hidden;
+  }
+
+  .user-avatar-lg {
+    @apply size-16;
+  }
+
+  .user-avatar-text {
+    @apply text-xl font-sans-extrabold text-background;
+  }
+
   .settings-user-email {
     @apply text-base font-sans-semibold text-primary;
   }

@@ -24,6 +24,7 @@ export function useSettings() {
         : "Unknown";
 
   const initials = user?.email?.slice(0, 2).toUpperCase() ?? "?";
+  const photoURL = user?.photoURL ?? null;
 
   function onLogout() {
     Alert.alert("Sign out", "Are you sure you want to sign out?", [
@@ -115,6 +116,7 @@ export function useSettings() {
     user,
     providerLabel,
     initials,
+    photoURL,
     deleteModalVisible,
     setDeleteModalVisible,
     password,

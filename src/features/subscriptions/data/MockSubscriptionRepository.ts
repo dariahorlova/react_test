@@ -1,8 +1,8 @@
-import { ok } from "@/src/core/types/result";
+import { HOME_SUBSCRIPTIONS } from "@/src/core/constants/data";
 import type { Result } from "@/src/core/types/result";
-import type { ISubscriptionRepository } from "../domain/subscription.repository";
+import { ok } from "@/src/core/types/result";
 import type { Subscription } from "../domain/subscription.models";
-import { HOME_SUBSCRIPTIONS } from "@/constants/data";
+import type { ISubscriptionRepository } from "../domain/subscription.repository";
 
 export class MockSubscriptionRepository implements ISubscriptionRepository {
   async getAll(): Promise<Result<Subscription[]>> {

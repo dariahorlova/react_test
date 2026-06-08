@@ -21,6 +21,7 @@ export class FirebaseSettingsRepository implements ISettingsRepository {
       email: user.email,
       emailVerified: user.emailVerified,
       displayName: user.displayName,
+      photoURL: user.photoURL,
       providers: user.providerData.map((p) => p.providerId as AuthProvider),
     };
   }

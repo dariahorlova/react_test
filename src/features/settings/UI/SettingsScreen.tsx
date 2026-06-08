@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
+import UserAvatar from "@/src/shared/components/UserAvatar";
 import { useSettings } from "../hooks/useSettings";
 
 const SafeAreaView = styled(RNSafeAreaView);
@@ -19,6 +20,7 @@ const SettingsScreen = () => {
     user,
     providerLabel,
     initials,
+    photoURL,
     deleteModalVisible,
     setDeleteModalVisible,
     password,
@@ -42,9 +44,7 @@ const SettingsScreen = () => {
 
         <View className="auth-card mt-5">
           <View className="settings-user-row">
-            <View className="settings-avatar">
-              <Text className="settings-avatar-text">{initials}</Text>
-            </View>
+            <UserAvatar photoURL={photoURL} initials={initials} />
             <View className="flex-1">
               <Text className="settings-user-email">{user?.email}</Text>
               <View className="settings-provider-badge">

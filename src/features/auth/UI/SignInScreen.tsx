@@ -13,8 +13,8 @@ import {
 } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
+import { icons } from "@/src/core/constants/icons";
 import SocialButton from "@/src/shared/components/SocialButton";
-import { icons } from "@/constants/icons";
 import { useSignIn } from "../hooks/useSignIn";
 
 const SafeAreaView = styled(RNSafeAreaView);

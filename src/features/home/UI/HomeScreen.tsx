@@ -4,18 +4,19 @@ import React from "react";
 import { FlatList, Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
-import ListHeading from "@/src/shared/components/ListHeading";
+import { icons } from "@/src/core/constants/icons";
 import SubscriptionCard from "@/src/features/subscriptions/UI/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/src/features/subscriptions/UI/UpcomingSubscriptionCard";
-import { icons } from "@/constants/icons";
-import images from "@/constants/images";
+import ListHeading from "@/src/shared/components/ListHeading";
+import UserAvatar from "@/src/shared/components/UserAvatar";
 import { formatCurrency } from "@/src/shared/utils/formatters";
 import { useHome } from "../hooks/useHome";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const HomeScreen = () => {
-  const { data, expandedId, toggleExpanded } = useHome();
+  const { data, expandedId, toggleExpanded, displayName, initials, photoURL } =
+    useHome();
 
   if (!data) return null;
 
@@ -24,8 +25,8 @@ const HomeScreen = () => {
       <SafeAreaView className="flex-1 bg-background p-5">
         <View className="home-header">
           <View className="home-user">
-            <Image source={images.avatar} className="home-avatar" />
-            <Text className="home-user-name">{data.user.name}</Text>
+            <UserAvatar photoURL={photoURL} initials={initials} large />
+            <Text className="home-user-name">{displayName}</Text>
           </View>
           <Image source={icons.add} className="home-add-icon" />
         </View>
@@ -51,7 +52,9 @@ const HomeScreen = () => {
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <UpcomingSubscriptionCard data={item} />}
             ListEmptyComponent={
-              <Text className="home-empty-state">No upcoming renewals yet.</Text>
+              <Text className="home-empty-state">
+                No upcoming renewals yet.
+              </Text>
             }
           />
         </View>

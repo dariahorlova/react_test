@@ -5,5 +5,6 @@ export interface AuthUser {
   email: string | null;
   emailVerified: boolean;
   displayName: string | null;
+  photoURL: string | null;
   providers: AuthProvider[];
 }

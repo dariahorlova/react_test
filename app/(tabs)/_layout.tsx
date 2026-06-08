@@ -1,5 +1,5 @@
-import { tabs } from "@/constants/data";
-import { colors, components } from "@/constants/theme";
+import { tabs } from "@/src/core/constants/data";
+import { colors, components } from "@/src/core/constants/theme";
 import { Tabs } from "expo-router";
 import { Image, View } from "react-native";
 

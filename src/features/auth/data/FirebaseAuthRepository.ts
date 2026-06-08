@@ -7,9 +7,9 @@ import {
 } from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
 
-import { fail, ok } from "@/src/core/types/result";
 import type { Result } from "@/src/core/types/result";
-import type { AuthUser, AuthProvider } from "../domain/auth.models";
+import { fail, ok } from "@/src/core/types/result";
+import type { AuthProvider, AuthUser } from "../domain/auth.models";
 import type { IAuthRepository } from "../domain/auth.repository";
 
 function mapUser(user: FirebaseAuthTypes.User): AuthUser {
@@ -18,6 +18,7 @@ function mapUser(user: FirebaseAuthTypes.User): AuthUser {
     email: user.email,
     emailVerified: user.emailVerified,
     displayName: user.displayName,
+    photoURL: user.photoURL,
     providers: user.providerData.map((p) => p.providerId as AuthProvider),
   };
 }
@@ -117,9 +118,12 @@ export class FirebaseAuthRepository implements IAuthRepository {
     }
   }
 
-  onAuthStateChanged(
-    callback: (user: AuthUser | null) => void,
-  ): () => void {
+  getCurrentUser(): AuthUser | null {
+    const user = auth().currentUser;
+    return user ? mapUser(user) : null;
+  }
+
+  onAuthStateChanged(callback: (user: AuthUser | null) => void): () => void {
     return auth().onAuthStateChanged((user) => {
       callback(user ? mapUser(user) : null);
     });

@@ -9,5 +9,6 @@ export interface IAuthRepository {
   sendVerificationEmail(): Promise<Result<void>>;
   reloadUser(): Promise<Result<AuthUser>>;
   signOut(): Promise<Result<void>>;
+  getCurrentUser(): AuthUser | null;
   onAuthStateChanged(callback: (user: AuthUser | null) => void): () => void;
 }
